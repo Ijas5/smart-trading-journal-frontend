@@ -1,44 +1,187 @@
-<div class="trade-list-container">
-  <h2>Trade History</h2>
+<main class="stj-page">
+  <header class="stj-heading">
+    <div>
+      <span class="stj-eyebrow">Trading journal</span>
+      <h1>Trade History</h1>
+      <p class="stj-muted">
+        Review your recorded profits and losses.
+      </p>
+    </div>
 
-  <p *ngIf="loading">Loading...</p>
+    <div class="stj-actions">
+      <button
+        type="button"
+        class="stj-button secondary"
+        (click)="refresh()"
+        [disabled]="busy"
+      >
+        {{ loading ? 'Loading…' : 'Refresh' }}
+      </button>
 
-  <table *ngIf="!loading && trades.length > 0">
-    <thead>
-      <tr>
-        <th>Date</th>
-        <th>Pair</th>
-        <th>Type</th>
-        <th>Entry</th>
-        <th>Exit</th>
-        <th>Lot</th>
-        <th>P/L</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let t of trades">
-        <td>{{ t.trade_date | date }}</td>
-        <td>{{ t.pair }}</td>
-        <td>{{ t.trade_type }}</td>
-        <td>{{ t.entry_price }}</td>
-        <td>{{ t.exit_price }}</td>
-        <td>{{ t.lot_size }}</td>
-        <td [ngClass]="{'profit': t.profit_loss > 0, 'loss': t.profit_loss < 0}">
-          {{ t.profit_loss }}
-        </td>
-        <td>
-        <button class="edit" (click)="editTrade(t)">Edit</button>
-        <button class="delete" (click)="deleteTrade(t.id)">Delete</button>
-        </td>
+      <a class="stj-button" routerLink="/add-trade">
+        + Add Trade
+      </a>
+    </div>
+  </header>
 
-      </tr>
-    </tbody>
-  </table>
+  <p
+    *ngIf="actionError"
+    class="stj-notice error"
+    role="alert"
+  >
+    {{ actionError }}
+  </p>
 
-  <p *ngIf="!loading && trades.length === 0">No trades found.</p>
+  <p
+    *ngIf="successMessage"
+    class="stj-notice success"
+    role="status"
+  >
+    {{ successMessage }}
+  </p>
 
-  <div class="back">
-    <a routerLink="/dashboard">⬅ Back to Dashboard</a>
-  </div>
-</div>
+  <section
+    class="stj-panel stj-table-panel"
+    [attr.aria-busy]="loading"
+    style="margin-top: 20px"
+  >
+    <div
+      *ngIf="loading"
+      class="stj-empty"
+      role="status"
+    >
+      Loading your trades…
+    </div>
+
+    <div
+      *ngIf="!loading && errorMessage"
+      class="stj-empty"
+    >
+      <h2>Unable to display trades</h2>
+
+      <p role="alert">
+        {{ errorMessage }}
+      </p>
+
+      <button
+        type="button"
+        class="stj-button secondary"
+        (click)="loadTrades()"
+      >
+        Try Again
+      </button>
+    </div>
+
+    <ng-container *ngIf="!loading && loaded">
+      <div
+        *ngIf="trades.length === 0"
+        class="stj-empty"
+      >
+        <h2>No trades recorded yet</h2>
+
+        <p>
+          Add your first trade to start tracking your results.
+        </p>
+
+        <a class="stj-button" routerLink="/add-trade">
+          Add Trade
+        </a>
+      </div>
+
+      <div
+        *ngIf="trades.length > 0"
+        class="stj-table-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Trade history; scroll horizontally on small screens"
+      >
+        <table class="stj-table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Pair</th>
+              <th scope="col">Result</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr
+              *ngFor="let t of trades; trackBy: trackByTradeId"
+              [attr.aria-busy]="deletingIds.has(t.id)"
+            >
+              <td>
+                {{ t.trade_date | date:'mediumDate' }}
+              </td>
+
+              <td>{{ t.pair }}</td>
+
+              <td
+                [class.stj-profit]="
+                  t.profit_loss !== null && t.profit_loss > 0
+                "
+                [class.stj-loss]="
+                  t.profit_loss !== null && t.profit_loss < 0
+                "
+              >
+                {{ resultLabel(t) }}
+              </td>
+
+              <td
+                [class.stj-profit]="
+                  t.profit_loss !== null && t.profit_loss > 0
+                "
+                [class.stj-loss]="
+                  t.profit_loss !== null && t.profit_loss < 0
+                "
+              >
+                {{
+                  t.profit_loss === null
+                    ? '—'
+                    : (Math.abs(t.profit_loss) | number:'1.2-8')
+                }}
+              </td>
+
+              <td>
+                <div class="stj-actions">
+                  <button
+                    *ngIf="canEdit(t)"
+                    type="button"
+                    class="stj-button secondary small"
+                    (click)="editTrade(t)"
+                    [disabled]="deletingIds.has(t.id)"
+                    [attr.aria-label]="'Edit trade ' + t.pair"
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    class="stj-button danger small"
+                    (click)="deleteTrade(t.id)"
+                    [disabled]="deletingIds.has(t.id)"
+                    [attr.aria-label]="'Delete trade ' + t.pair"
+                  >
+                    {{
+                      deletingIds.has(t.id)
+                        ? 'Deleting…'
+                        : 'Delete'
+                    }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+  </section>
+
+  <p class="stj-footnote">
+    Amount is shown as an absolute value; Result indicates profit
+    or loss. A dash means P/L is unavailable.
+    Older full-trade records remain visible but cannot be edited
+    in the simplified Add Trade form.
+  </p>
+</main>

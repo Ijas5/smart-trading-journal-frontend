@@ -1,13 +1,56 @@
-<nav class="navbar">
-  <div class="logo">📘 Smart Trading Journal</div>
+<nav class="stj-navbar" aria-label="Main navigation">
+  <a class="stj-nav-brand" routerLink="/dashboard">
+    <span aria-hidden="true">↗</span>
+    Smart Trading Journal
+  </a>
 
-  <div class="links">
-    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
-    <a routerLink="/add-trade" routerLinkActive="active">Add Trade</a>
-    <a routerLink="/trades" routerLinkActive="active">Trades</a>
-    <a routerLink="/journal" routerLinkActive="active">Journal</a>
-    <a routerLink="/summary" routerLinkActive="active">Summary</a>
+  <div class="stj-nav-links">
+    <a
+      routerLink="/dashboard"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+    >
+      Dashboard
+    </a>
+
+    <a
+      routerLink="/add-trade"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+    >
+      Add Trade
+    </a>
+
+    <a
+      routerLink="/trades"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+    >
+      Trades
+    </a>
+
+    <a
+      routerLink="/journal"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+    >
+      Journal
+    </a>
+
+    <a
+      routerLink="/summary"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+    >
+      Summary
+    </a>
   </div>
 
-  <button (click)="logout()">Logout</button>
+  <button
+    type="button"
+    class="stj-logout"
+    (click)="logout()"
+  >
+    Log out
+  </button>
 </nav>

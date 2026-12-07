@@ -6,7 +6,8 @@ import { Injectable } from '@angular/core';
 })
 export class ApiService {
 
-  baseUrl = 'https://smart-trading-journal-backend-production.up.railway.app';
+  //baseUrl = 'https://smart-trading-journal-backend-production.up.railway.app';
+  baseUrl = 'http://localhost:5000';
 
   constructor(private http: HttpClient) {}
 
